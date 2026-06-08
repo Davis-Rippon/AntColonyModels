@@ -1,3 +1,6 @@
+using StatsBase
+using Graphs
+
 export AntSystemState, ant_traversal
 
 mutable struct AntSystemState # AS State
@@ -91,3 +94,6 @@ function ant_traversal(as_state::AntSystemState, s::Int, debug_mode::Val = Val(f
     return (total_dist, path)
 end
 
+function build_pheromone_graph(as_state::AntSystemState)
+    return SimpleGraph(as_state.pheromones)
+end
