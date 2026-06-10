@@ -1,7 +1,7 @@
 using StatsBase
 using Graphs
 
-export AntSystemState, ant_traversal
+export AntSystemState, ant_traversal, build_pheromone_graph
 
 mutable struct AntSystemState # AS State
     const length::Int
