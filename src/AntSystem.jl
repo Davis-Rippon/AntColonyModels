@@ -2,7 +2,7 @@ using StatsBase
 using Graphs
 using DataStructures
 
-export AntSystemState, ant_traversal, build_pheromone_graph, generate_candidate_paths, ant_system_optimisation
+export AntSystemState, ant_traversal, build_pheromone_graph, generate_candidate_paths, ant_system_optimisation, ant_system_optimisation_and_visualisation
 
 const AntTraversal = Tuple{Float64, Vector{Int}}
 
@@ -138,7 +138,18 @@ function ant_system_optimisation(
     return as_state.pheromones, (best_distance, best_path)
 end
 
-# Visualisation function 
+struct AntSystemRuntimeData 
+    best_distances::Vector{Tuple{Float64, Vector{Int}}}
+    global_best_distances::Vector{Tuple{Int, Float64, Vector{Int}}}
+    pheromone_record::Vector{Matrix}
+
+    AntSystemRuntimeData() = new(
+                                 Tuple{Int, Float64, Vector{Int}}[],
+                                 Tuple{Float64, Vector{Int}}[],
+                                 Matrix[]
+                                )
+end
+# Visualisation function returning runtime information to plot/analyse
 function ant_system_optimisation_and_visualisation(
         distances::Matrix{Float64},
         α::Float64,
@@ -147,7 +158,8 @@ function ant_system_optimisation_and_visualisation(
         Q::Float64,
         num_ants::Int,
         iterations::Int,
-        initial_pheromone::Float64 = 1.0
+        initial_pheromone::Float64 = 1.0,
+        pheromone_interval::Int = 50
     )
     num_nodes = size(distances, 1)
     pheromones = fill(initial_pheromone, num_nodes, num_nodes)
@@ -156,13 +168,23 @@ function ant_system_optimisation_and_visualisation(
     best_distance = Inf
     best_path = Vector{Int}()
 
+    runtimeData = AntSystemRuntimeData()
+
     visibility = (1.0 ./ max.(distances, eps(Float64))) .^ β
 
-    for _ in 1:iterations
+    for i in 1:iterations
         paths = generate_candidate_paths(as_state, num_ants - 1, visibility)
 
         current_best = minimum(paths)
+        
+        if i % pheromone_interval == 0
+            push!(runtimeData.pheromone_record, as_state.pheromones)
+        end
+
+        push!(runtimeData.best_distances, (first(current_best), last(current_best))) # Record the best_distance 
+
         if current_best[1] < best_distance
+            push!(runtimeData.global_best_distances, (i, first(current_best), last(current_best))) # Record the global best_distance 
             best_distance = current_best[1]
             best_path = current_best[2]
         end
@@ -170,5 +192,5 @@ function ant_system_optimisation_and_visualisation(
         update_pheromones!(as_state, paths, ρ, Q)
     end
 
-    return as_state.pheromones, (best_distance, best_path)
+    return runtimeData, (best_distance, best_path)
 end
