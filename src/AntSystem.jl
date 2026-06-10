@@ -44,10 +44,10 @@ function ant_traversal(as_state::AntSystemState, s::Int, visibility, debug_mode:
     β = as_state.β
 
     unvisited = collect(1:as_state.length) 
-    
+
     unvisited[s] = unvisited[end]
     pop!(unvisited)
-    
+
     current_node = s
     path = Vector{Int}(undef, as_state.length + 1)
     path[1] = current_node
@@ -97,7 +97,7 @@ function ant_traversal_old(as_state::AntSystemState, s::Int, debug_mode::Val = V
 
     unvisited = FastSet(collect(1:as_state.length))
     quick_delete!(unvisited, s)
-    
+
     current_node::Int = s
 
     path = Vector{Int}()
@@ -151,7 +151,7 @@ function generate_candidate_paths(as_state::AntSystemState, n::Int, visibility)
     for i in 0:n
         s = sample(1:as_state.length)
         path_len, path = ant_traversal(as_state, s, visibility)
-        
+
         @inbounds paths[i + 1] = (path_len, path)
     end
 
