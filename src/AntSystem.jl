@@ -1,7 +1,10 @@
 using StatsBase
 using Graphs
+using DataStructures
 
-export AntSystemState, ant_traversal, build_pheromone_graph
+export AntSystemState, ant_traversal, build_pheromone_graph, generate_candidate_paths, ant_system_optimisation
+
+const AntTraversal = Tuple{Float64, Vector{Int}}
 
 mutable struct AntSystemState # AS State
     const length::Int
@@ -101,7 +104,7 @@ function ant_traversal_old(as_state::AntSystemState, s::Int, debug_mode::Val = V
     push!(path, current_node)
 
     total_dist = 0.0
-    
+
     while !isempty(unvisited.arr)
 
         pheromones = @view ph[current_node, unvisited.arr]
@@ -136,7 +139,7 @@ function ant_traversal_old(as_state::AntSystemState, s::Int, debug_mode::Val = V
         current_node = next_node
     end
 
-    total_dist += ds[current_node, s] # return to the start again
+    total_dist += ds[current_node, s]
     push!(path, s)
 
     return (total_dist, path)
