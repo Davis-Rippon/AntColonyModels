@@ -34,17 +34,65 @@ function quick_delete!(fs::FastSet, value::Int)
     return true
 end
 
-function ant_traversal(as_state::AntSystemState, s::Int, debug_mode::Val = Val(false))::Tuple{Float64, Vector{Int}}
-    # Do one ant traversal over a graph, starting at "s".
-    # return the distance as Float64 and the path as a vector of ints
+function ant_traversal(as_state::AntSystemState, s::Int, visibility, debug_mode::Val = Val(false))::AntTraversal
+    ph = as_state.pheromones
+    ds = as_state.distances
+    α = as_state.α
+    β = as_state.β
 
+    unvisited = collect(1:as_state.length) 
+    
+    unvisited[s] = unvisited[end]
+    pop!(unvisited)
+    
+    current_node = s
+    path = Vector{Int}(undef, as_state.length + 1)
+    path[1] = current_node
+    path_idx = 2
+
+    total_dist = 0.0
+    weights = Vector{Float64}(undef, as_state.length)
+
+    while !isempty(unvisited)
+        n_unvisited = length(unvisited)
+        resize!(weights, n_unvisited)
+
+        @inbounds for i in 1:n_unvisited
+            v = unvisited[i]
+            w = ph[v, current_node] * visibility[v, current_node]
+            weights[i] = isfinite(w) ? w : 0.0
+        end
+
+        if all(iszero, weights)
+            weights .= 1.0
+        end
+
+        sampled_idx = sample(1:n_unvisited, Weights(weights))
+        next_node = unvisited[sampled_idx]
+
+        total_dist += ds[current_node, next_node]
+        path[path_idx] = next_node
+        path_idx += 1
+
+        unvisited[sampled_idx] = unvisited[end]
+        pop!(unvisited)
+
+        current_node = next_node
+    end
+
+    total_dist += ds[current_node, s]
+    path[end] = s
+
+    return (total_dist, path)
+end
+
+function ant_traversal_old(as_state::AntSystemState, s::Int, debug_mode::Val = Val(false))::AntTraversal
     ph = as_state.pheromones
     ds = as_state.distances
     α = as_state.α
     β = as_state.β
 
     unvisited = FastSet(collect(1:as_state.length))
-    
     quick_delete!(unvisited, s)
     
     current_node::Int = s
