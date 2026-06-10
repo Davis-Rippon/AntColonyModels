@@ -14,29 +14,6 @@ mutable struct AntSystemState # AS State
     distances::Matrix{Float64}
 end
 
-mutable struct FastSet
-    arr::Vector{Int}
-    pos::Dict{Int, Int}
-end
-
-function FastSet(vals::Vector{Int})
-    pos = Dict(v => i for (i, v) in enumerate(vals))
-    return FastSet(copy(vals), pos)
-end
-
-function quick_delete!(fs::FastSet, value::Int)
-    i = fs.pos[value]
-
-    last = fs.arr[end]
-    fs.arr[i] = last
-    fs.pos[last] = i
-
-    pop!(fs.arr)
-    delete!(fs.pos, value)
-
-    return true
-end
-
 function ant_traversal(as_state::AntSystemState, s::Int, visibility, debug_mode::Val = Val(false))::AntTraversal
     ph = as_state.pheromones
     ds = as_state.distances
@@ -89,61 +66,6 @@ function ant_traversal(as_state::AntSystemState, s::Int, visibility, debug_mode:
     return (total_dist, path)
 end
 
-function ant_traversal_old(as_state::AntSystemState, s::Int, debug_mode::Val = Val(false))::AntTraversal
-    ph = as_state.pheromones
-    ds = as_state.distances
-    α = as_state.α
-    β = as_state.β
-
-    unvisited = FastSet(collect(1:as_state.length))
-    quick_delete!(unvisited, s)
-
-    current_node::Int = s
-
-    path = Vector{Int}()
-    push!(path, current_node)
-
-    total_dist = 0.0
-
-    while !isempty(unvisited.arr)
-
-        pheromones = @view ph[current_node, unvisited.arr]
-        distances = @view ds[current_node, unvisited.arr]
-
-        weights = similar(pheromones)
-
-        @inbounds for i in eachindex(unvisited.arr)
-            if distances[i] > 0
-                dist = distances[i]
-            else 
-                dist = Inf
-            end
-            weights[i] = (pheromones[i]^α) * ((1.0/dist)^β)
-        end
-
-        next_node = sample(unvisited.arr, Weights(weights))
-
-        total_dist += ds[current_node, next_node]
-        quick_delete!(unvisited, next_node)
-
-        push!(path, next_node)
-
-        if (debug_mode === Val(true)) 
-            println("Ant on $current_node, viewing $(unvisited.arr)")
-            println("\tPHEROMONES: ", pheromones)
-            println("\tDISTANCES: ", distances)
-            println("\tWeights: ", weights)
-            println("\t\tSelected: ", next_node)
-        end
-
-        current_node = next_node
-    end
-
-    total_dist += ds[current_node, s]
-    push!(path, s)
-
-    return (total_dist, path)
-end
 
 function generate_candidate_paths(as_state::AntSystemState, n::Int, visibility)
     paths = Vector{AntTraversal}(undef, n + 1)
@@ -183,6 +105,41 @@ function build_pheromone_graph(as_state::AntSystemState)
 end
 
 function ant_system_optimisation(
+        distances::Matrix{Float64},
+        α::Float64,
+        β::Float64,
+        ρ::Float64,
+        Q::Float64,
+        num_ants::Int,
+        iterations::Int,
+        initial_pheromone::Float64 = 1.0
+    )
+    num_nodes = size(distances, 1)
+    pheromones = fill(initial_pheromone, num_nodes, num_nodes)
+    as_state = AntSystemState(num_nodes, α, β, pheromones, distances)
+
+    best_distance = Inf
+    best_path = Vector{Int}()
+
+    visibility = (1.0 ./ max.(distances, eps(Float64))) .^ β
+
+    for _ in 1:iterations
+        paths = generate_candidate_paths(as_state, num_ants - 1, visibility)
+
+        current_best = minimum(paths)
+        if current_best[1] < best_distance
+            best_distance = current_best[1]
+            best_path = current_best[2]
+        end
+
+        update_pheromones!(as_state, paths, ρ, Q)
+    end
+
+    return as_state.pheromones, (best_distance, best_path)
+end
+
+# Visualisation function 
+function ant_system_optimisation_and_visualisation(
         distances::Matrix{Float64},
         α::Float64,
         β::Float64,
