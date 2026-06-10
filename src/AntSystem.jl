@@ -142,6 +142,19 @@ function ant_traversal_old(as_state::AntSystemState, s::Int, debug_mode::Val = V
     return (total_dist, path)
 end
 
+function generate_candidate_paths(as_state::AntSystemState, n::Int, visibility)
+    paths = Vector{AntTraversal}(undef, n + 1)
+
+    for i in 0:n
+        s = sample(1:as_state.length)
+        path_len, path = ant_traversal(as_state, s, visibility)
+        
+        @inbounds paths[i + 1] = (path_len, path)
+    end
+
+    return paths
+end
+
 function build_pheromone_graph(as_state::AntSystemState)
     return SimpleGraph(as_state.pheromones)
 end
