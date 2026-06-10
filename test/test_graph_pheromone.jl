@@ -78,7 +78,7 @@ graph = build_pheromone_graph(state)
 layout = SquareGrid(cols=12)
 fig, ax, plt = graphplot(
     graph;
-    layout=layout
+    layout=layout,
 )
 
 ax.title = "Pheromone Graph ($num_nodes nodes)"

@@ -4,19 +4,27 @@ version = "0.1.0"
 authors = ["Davis-Rippon <drip0002@student.monash.edu>"]
 
 [deps]
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+DataStructures = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
 GraphRecipes = "bd48cda9-67a9-57be-86fa-5b3c104eda73"
 Graphs = "86223c79-3864-5bf0-83f7-82e725a168b6"
 NetworkLayout = "46757867-2c16-5918-afeb-47bfcb05e46a"
+ProfileView = "c46f51b8-102a-5cf2-8d2c-8597cb0e0da7"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 SimpleWeightedGraphs = "47aef6b3-ad0c-573a-a1e2-d07658019622"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 TSPLIB = "b1c258e7-59ae-4b06-a547-f10871db1548"
 
 [compat]
+BenchmarkTools = "1.8.0"
 CairoMakie = "0.15.11"
+DataStructures = "0.19.5"
 GraphRecipes = "0.5.16"
 Graphs = "1.14.0"
 NetworkLayout = "0.4.10"
+ProfileView = "1.10.3"
+Random = "1.11.0"
 SimpleWeightedGraphs = "1.5.1"
 StatsBase = "0.34.11"
 TSPLIB = "0.1.2"
