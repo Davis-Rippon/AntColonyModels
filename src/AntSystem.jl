@@ -155,6 +155,26 @@ function generate_candidate_paths(as_state::AntSystemState, n::Int, visibility)
     return paths
 end
 
+function update_pheromones!(as_state::AntSystemState, paths, ρ::Float64, Q::Float64)
+    ph = as_state.pheromones
+
+    @. ph *= (1.0 - ρ)
+
+    for (dist, path) in paths
+        contribution = Q / dist
+
+        @inbounds for i in 1:(length(path) - 1)
+            u = path[i] 
+            v = path[i + 1]
+
+            ph[u, v] += contribution
+            ph[v, u] += contribution
+        end
+    end
+
+    return nothing
+end
+
 function build_pheromone_graph(as_state::AntSystemState)
     return SimpleGraph(as_state.pheromones)
 end
