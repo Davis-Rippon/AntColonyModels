@@ -7,11 +7,11 @@ distances_a280 = read_tsp("a280").weights
 runtime_data_a280, best_path_a280 = @time ant_system_optimisation_and_visualisation(
     distances_a280,
     1.0,
-    5.0,
-    0.1,
-    1000.0,
-    280,
-    300,
+    2.0,
+    0.02,
+    100.0,
+    5,
+    500,
     1.0
    )
 
