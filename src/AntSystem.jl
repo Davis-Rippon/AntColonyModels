@@ -178,3 +178,37 @@ end
 function build_pheromone_graph(as_state::AntSystemState)
     return SimpleGraph(as_state.pheromones)
 end
+
+function ant_system_optimisation(
+        distances::Matrix{Float64},
+        α::Float64,
+        β::Float64,
+        ρ::Float64,
+        Q::Float64,
+        num_ants::Int,
+        iterations::Int,
+        initial_pheromone::Float64 = 1.0
+    )
+    num_nodes = size(distances, 1)
+    pheromones = fill(initial_pheromone, num_nodes, num_nodes)
+    as_state = AntSystemState(num_nodes, α, β, pheromones, distances)
+
+    best_distance = Inf
+    best_path = Vector{Int}()
+
+    visibility = (1.0 ./ max.(distances, eps(Float64))) .^ β
+
+    for _ in 1:iterations
+        paths = generate_candidate_paths(as_state, num_ants - 1, visibility)
+
+        current_best = minimum(paths)
+        if current_best[1] < best_distance
+            best_distance = current_best[1]
+            best_path = current_best[2]
+        end
+
+        update_pheromones!(as_state, paths, ρ, Q)
+    end
+
+    return as_state.pheromones, (best_distance, best_path)
+end
