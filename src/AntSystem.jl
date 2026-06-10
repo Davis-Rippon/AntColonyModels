@@ -100,10 +100,6 @@ function update_pheromones!(as_state::AntSystemState, paths, ρ::Float64, Q::Flo
     return nothing
 end
 
-function build_pheromone_graph(as_state::AntSystemState)
-    return SimpleGraph(as_state.pheromones)
-end
-
 function ant_system_optimisation(
         distances::Matrix{Float64},
         α::Float64,
@@ -159,7 +155,7 @@ function ant_system_optimisation_and_visualisation(
         num_ants::Int,
         iterations::Int,
         initial_pheromone::Float64 = 1.0,
-        pheromone_interval::Int = 50
+        pheromone_interval::Int = 1
     )
     num_nodes = size(distances, 1)
     pheromones = fill(initial_pheromone, num_nodes, num_nodes)
@@ -169,6 +165,7 @@ function ant_system_optimisation_and_visualisation(
     best_path = Vector{Int}()
 
     runtimeData = AntSystemRuntimeData()
+    push!(runtimeData.pheromone_record, pheromones)
 
     visibility = (1.0 ./ max.(distances, eps(Float64))) .^ β
 
@@ -178,7 +175,7 @@ function ant_system_optimisation_and_visualisation(
         current_best = minimum(paths)
         
         if i % pheromone_interval == 0
-            push!(runtimeData.pheromone_record, as_state.pheromones)
+            push!(runtimeData.pheromone_record, copy(as_state.pheromones))
         end
 
         push!(runtimeData.best_distances, (first(current_best), last(current_best))) # Record the best_distance 
