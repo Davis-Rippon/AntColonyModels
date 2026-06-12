@@ -1,22 +1,24 @@
 using AntColonyModels
 using Profile
 
+using Plots
+using GLMakie
+
 #small test
 distances_a280 = read_tsp("a280").weights
 
 runtime_data_a280, best_path_a280 = @time ant_system_optimisation_and_visualisation(
     distances_a280,
-    1.0,
-    2.0,
+    9.0,
+    5.0,
     0.02,
-    100.0,
+    333.0,
     5,
     500,
-    1.0
    )
 
 p = plot_distances_overlay(runtime_data_a280)
-display(p)
+gui(p)
 
 # # medium test
 # distances_p654 = read_tsp("p654").weights
