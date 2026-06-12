@@ -18,7 +18,6 @@ function ant_traversal(as_state::AntSystemState, s::Int, visibility, debug_mode:
     ph = as_state.pheromones
     ds = as_state.distances
     α = as_state.α
-    β = as_state.β
 
     unvisited = collect(1:as_state.length) 
 
@@ -39,7 +38,7 @@ function ant_traversal(as_state::AntSystemState, s::Int, visibility, debug_mode:
 
         @inbounds for i in 1:n_unvisited
             v = unvisited[i]
-            w = ph[v, current_node] * visibility[v, current_node]
+            w = (ph[v, current_node]^α) * (visibility[v, current_node])
             weights[i] = isfinite(w) ? w : 0.0
         end
 
