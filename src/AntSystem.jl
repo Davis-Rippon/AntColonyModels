@@ -19,8 +19,10 @@ function ant_traversal(as_state::AntSystemState, s::Int, visibility, debug_mode:
     ds = as_state.distances
     α = as_state.α
 
+    # This is "U" in the report, the list of nodes that the ant still has to visit
     unvisited = collect(1:as_state.length) 
 
+    # remove start node
     unvisited[s] = unvisited[end]
     pop!(unvisited)
 
@@ -38,7 +40,7 @@ function ant_traversal(as_state::AntSystemState, s::Int, visibility, debug_mode:
 
         @inbounds for i in 1:n_unvisited
             v = unvisited[i]
-            w = (ph[v, current_node]^α) * (visibility[v, current_node])
+            w = (ph[current_node, v]^α) * (visibility[current_node, v])
             weights[i] = isfinite(w) ? w : 0.0
         end
 
@@ -99,6 +101,7 @@ function update_pheromones!(as_state::AntSystemState, paths, ρ::Float64, Q::Flo
     return nothing
 end
 
+# Main function for ACO
 function ant_system_optimisation(
         distances::Matrix{Float64},
         α::Float64,
@@ -110,16 +113,22 @@ function ant_system_optimisation(
         initial_pheromone::Float64 = 1.0
     )
     num_nodes = size(distances, 1)
+    # Initialise the pheromone matrix with uniform values
     pheromones = fill(initial_pheromone, num_nodes, num_nodes)
     as_state = AntSystemState(num_nodes, α, β, pheromones, distances)
 
     best_distance = Inf
     best_path = Vector{Int}()
 
+    # This is the "dist" matrix transformed into the η (heuristic) values for all edges in the graph.
+    # It is  pre-computed for efficiency
     visibility = (1.0 ./ max.(distances, eps(Float64))) .^ β
 
+    # Every iteration 
+    #   1. Generates ant paths using the current pheromone graph
+    #   2. Updates Pheromones
     for _ in 1:iterations
-        paths = generate_candidate_paths(as_state, num_ants - 1, visibility)
+        paths = generate_candidate_paths(as_state, num_ants, visibility)
 
         current_best = minimum(paths)
         if current_best[1] < best_distance
@@ -133,17 +142,21 @@ function ant_system_optimisation(
     return as_state.pheromones, (best_distance, best_path)
 end
 
+# This struct is just meant to contain the runtime data of the algorithm so we 
+# can generate visualisations of the pheromones, etc
 struct AntSystemRuntimeData 
     best_distances::Vector{Tuple{Float64, Vector{Int}}}
     global_best_distances::Vector{Tuple{Int, Float64, Vector{Int}}}
     pheromone_record::Vector{Matrix}
 
     AntSystemRuntimeData() = new(
-                                 Tuple{Int, Float64, Vector{Int}}[],
                                  Tuple{Float64, Vector{Int}}[],
+                                 Tuple{Int, Float64, Vector{Int}}[],
                                  Matrix[]
                                 )
 end
+
+
 # Visualisation function returning runtime information to plot/analyse
 function ant_system_optimisation_and_visualisation(
         distances::Matrix{Float64},
