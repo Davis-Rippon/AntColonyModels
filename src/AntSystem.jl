@@ -206,3 +206,62 @@ function update_pheromones_directed!(as_state::AntSystemState, paths, ρ::Float6
     end
 end
 
+# does it only from start=1 for monte carlo simulation
+function generate_candidate_paths_simplified(as_state::AntSystemState, visibility)
+    paths = Vector{AntTraversal}(undef, 1)
+
+    s = 1
+    path_len, path = ant_traversal(as_state, s, visibility)
+
+    @inbounds paths[1] = (path_len, path)
+
+    return paths
+end
+
+# This function is a modified version of the algorithm that 
+# satisfies the markov-chain restrictions/assumptions 
+function ant_system_optimisation_and_visualisation_simplified(
+        distances::Matrix{Float64},
+        α::Float64,
+        β::Float64,
+        ρ::Float64,
+        Q::Float64,
+        iterations::Int,
+        initial_pheromone::Float64 = 1.0,
+        pheromone_interval::Int = 1
+    )
+    num_nodes = size(distances, 1)
+    pheromones = fill(initial_pheromone, num_nodes, num_nodes)
+    as_state = AntSystemState(num_nodes, α, β, pheromones, distances)
+
+    best_distance = Inf
+    best_path = Vector{Int}()
+
+    runtimeData = AntSystemRuntimeData()
+    push!(runtimeData.pheromone_record, pheromones)
+
+    visibility = (1.0 ./ max.(distances, eps(Float64))) .^ β
+
+    for i in 1:iterations
+        paths = generate_candidate_paths_simplified(as_state, visibility)
+
+        current_best = minimum(paths)
+        
+        push!(runtimeData.best_distances, (first(current_best), last(current_best))) # Record the best_distance 
+
+        if current_best[1] < best_distance
+            push!(runtimeData.global_best_distances, (i, first(current_best), last(current_best))) # Record the global best_distance 
+            best_distance = current_best[1]
+            best_path = current_best[2]
+        end
+
+        update_pheromones_directed!(as_state, paths, ρ, Q)
+
+        if i % pheromone_interval == 0
+            push!(runtimeData.pheromone_record, copy(as_state.pheromones))
+        end
+
+    end
+
+    return runtimeData, (best_distance, best_path)
+end
