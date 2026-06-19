@@ -167,40 +167,46 @@ function ant_system_optimisation_and_visualisation(
         num_ants::Int,
         iterations::Int,
         initial_pheromone::Float64 = 1.0,
-        pheromone_interval::Int = 1
+        pheromone_interval::Int = 1;
+        top_n::Int = 5
     )
     num_nodes = size(distances, 1)
     pheromones = fill(initial_pheromone, num_nodes, num_nodes)
     as_state = AntSystemState(num_nodes, α, β, pheromones, distances)
-
+ 
     best_distance = Inf
     best_path = Vector{Int}()
-
-    runtimeData = AntSystemRuntimeData()
+ 
+    runtimeData = TopPathsRuntimeData()
     push!(runtimeData.pheromone_record, copy(pheromones))
-
+ 
     visibility = (1.0 ./ max.(distances, eps(Float64))) .^ β
-
+ 
     for i in 1:iterations
         paths = generate_candidate_paths(as_state, num_ants - 1, visibility)
-
+ 
         current_best = minimum(paths)
-        
+ 
         if i % pheromone_interval == 0
             push!(runtimeData.pheromone_record, copy(as_state.pheromones))
         end
-
-        push!(runtimeData.best_distances, (first(current_best), last(current_best))) # Record the best_distance 
-
+ 
+        push!(runtimeData.best_distances, (first(current_best), last(current_best)))
+ 
         if current_best[1] < best_distance
-            push!(runtimeData.global_best_distances, (i, first(current_best), last(current_best))) # Record the global best_distance 
+            push!(runtimeData.global_best_distances, (i, first(current_best), last(current_best)))
             best_distance = current_best[1]
             best_path = current_best[2]
         end
-
+ 
+        # Record the top-N shortest path lengths found this iteration
+        all_lengths = sort([first(p) for p in paths])
+        n_take = min(top_n, length(all_lengths))
+        push!(runtimeData.top_path_lengths, all_lengths[1:n_take])
+ 
         update_pheromones!(as_state, paths, ρ, Q)
     end
-
+ 
     return runtimeData, (best_distance, best_path)
 end
 
