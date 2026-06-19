@@ -23,8 +23,8 @@ nodes_a280 = read_tsp("a280").nodes
 pos = to_points(nodes_a280)
 
 runtime_data_a280, best_path_a280 = @time ant_system_optimisation_and_visualisation( distances_a280,
-    0.3,
-    1.2,
+    0.9,
+    1.5,
     0.05,
     100.0,
     20,
@@ -80,7 +80,7 @@ fig, ax, p = graphplot(
     layout = pos,
     # nlabels = nlabels,
     # nlabels_fontsize = 10,
-    node_size = 12,
+    node_size = 5,
     edge_color = obs_colors
 )
 
@@ -114,6 +114,7 @@ record(fig, "aco_pheromone.mp4", 1:length(pheromone_history); framerate=framerat
     obs_colors[] = pheromone_to_colors(g)
 end
 
+# TODO add a part that shows the best path over the final pheromone
 
 
 # g = build_pheromone_graph(first(runtime_data_a280.pheromone_record))
