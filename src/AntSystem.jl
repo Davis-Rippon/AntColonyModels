@@ -2,7 +2,7 @@ using StatsBase
 using Graphs
 using DataStructures
 
-export AntSystemState, ant_traversal, build_pheromone_graph, generate_candidate_paths, ant_system_optimisation, ant_system_optimisation_and_visualisation
+export AntSystemState, ant_traversal, build_pheromone_graph, generate_candidate_paths, ant_system_optimisation, ant_system_optimisation_and_visualisation, ant_system_optimisation_and_visualisation_simplified
 
 const AntTraversal = Tuple{Float64, Vector{Int}}
 
@@ -148,16 +148,16 @@ struct AntSystemRuntimeData
     best_distances::Vector{Tuple{Float64, Vector{Int}}}
     global_best_distances::Vector{Tuple{Int, Float64, Vector{Int}}}
     pheromone_record::Vector{Matrix}
+    top_path_lengths::Vector{Vector{Float64}}  # one vector of top-N lengths per iteration
 
     AntSystemRuntimeData() = new(
-                                 Tuple{Float64, Vector{Int}}[],
-                                 Tuple{Int, Float64, Vector{Int}}[],
-                                 Matrix[]
-                                )
+                                Tuple{Float64, Vector{Int}}[],
+                                Tuple{Int, Float64, Vector{Int}}[],
+                                Matrix[],
+                                Vector{Float64}[]
+    )
 end
 
-
-# Visualisation function returning runtime information to plot/analyse
 function ant_system_optimisation_and_visualisation(
         distances::Matrix{Float64},
         α::Float64,
@@ -177,7 +177,7 @@ function ant_system_optimisation_and_visualisation(
     best_distance = Inf
     best_path = Vector{Int}()
  
-    runtimeData = TopPathsRuntimeData()
+    runtimeData = AntSystemRuntimeData()
     push!(runtimeData.pheromone_record, copy(pheromones))
  
     visibility = (1.0 ./ max.(distances, eps(Float64))) .^ β
@@ -209,6 +209,8 @@ function ant_system_optimisation_and_visualisation(
  
     return runtimeData, (best_distance, best_path)
 end
+
+
 
 # This only updates pheromone values from u -> v, not v -> u
 function update_pheromones_directed!(as_state::AntSystemState, paths, ρ::Float64, Q::Float64)
