@@ -190,3 +190,19 @@ function ant_system_optimisation_and_visualisation(
 
     return runtimeData, (best_distance, best_path)
 end
+
+# This only updates pheromone values from u -> v, not v -> u
+function update_pheromones_directed!(as_state::AntSystemState, paths, ρ::Float64, Q::Float64)
+    ph = as_state.pheromones
+    @. ph *= (1.0 - ρ)
+
+    for (dist, path) in paths
+        contribution = Q / dist
+        @inbounds for i in 1:(length(path) - 1)
+            u = path[i]
+            v = path[i + 1]
+            ph[u, v] += contribution
+        end
+    end
+end
+
