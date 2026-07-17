@@ -23,12 +23,12 @@ nodes_a280 = read_tsp("a280").nodes
 pos = to_points(nodes_a280)
 
 runtime_data_a280, best_path_a280 = @time ant_system_optimisation_and_visualisation( distances_a280,
-    0.9,
+    1.0,
     1.5,
     0.05,
     100.0,
     20,
-    500,
+    150,
     1.0,
     1 # Number of iterations before recording a pheromone
 )
@@ -81,7 +81,8 @@ fig, ax, p = graphplot(
     # nlabels = nlabels,
     # nlabels_fontsize = 10,
     node_size = 5,
-    edge_color = obs_colors
+    edge_color = obs_colors;
+    figure = (; size = (1200, 400))
 )
 
 ax.title = "ACO Pheromone Convergence"
@@ -105,7 +106,7 @@ end
 # ----------------------------
 # animation loop
 # ----------------------------
-framerate = 10
+framerate = 20
 
 record(fig, "aco_pheromone.mp4", 1:length(pheromone_history); framerate=framerate) do i
     g = build_pheromone_graph(pheromone_history[i])

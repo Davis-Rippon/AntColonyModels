@@ -2,7 +2,7 @@
 
 julia_version = "1.12.6"
 manifest_format = "2.0"
-project_hash = "6ec06b15002bd30c5590249036ce3e01d3441638"
+project_hash = "03a15ce983d2b0a3b48a6aac1153dce8ff54c197"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -49,7 +49,7 @@ uuid = "27a7e980-b3e6-11e9-2bcd-0b925532e340"
 version = "0.4.2"
 
 [[deps.AntColonyModels]]
-deps = ["BenchmarkTools", "CairoMakie", "DataStructures", "GraphRecipes", "Graphs", "NetworkLayout", "Plots", "ProfileView", "Random", "SimpleWeightedGraphs", "StatsBase", "TSPLIB"]
+deps = ["BenchmarkTools", "CairoMakie", "DataStructures", "GeometryBasics", "GraphRecipes", "Graphs", "NetworkLayout", "Plots", "ProfileView", "Random", "SimpleWeightedGraphs", "StatsBase", "TSPLIB"]
 path = "."
 uuid = "254431da-477e-4b0c-96ef-1b8b3b482440"
 version = "0.1.0"

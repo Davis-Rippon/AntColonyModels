@@ -25,7 +25,7 @@ function double_ant_system_optimisation_and_visualisation(
     best_distance = Inf
     best_path = Vector{Int}()
  
-    runtimeData = TopPathsRuntimeData()
+    runtimeData = AntSystemRuntimeData()
     push!(runtimeData.pheromone_record, copy(pheromones))
  
     visibility_1 = (1.0 ./ max.(distances, eps(Float64))) .^ β1

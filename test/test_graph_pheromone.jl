@@ -1,5 +1,5 @@
 using AntColonyModels
-using CairoMakie 
+using GLMakie 
 using NetworkLayout
 using GraphMakie
 using Graphs, SimpleWeightedGraphs

@@ -5,6 +5,7 @@ authors = ["Davis-Rippon <drip0002@student.monash.edu>"]
 
 [deps]
 BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+Cairo = "159f3aea-2a34-519c-b102-8c37f9878175"
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
 DataStructures = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
 GeometryBasics = "5c1252a2-5f33-56bf-86c9-59e7332b4326"
@@ -20,6 +21,7 @@ TSPLIB = "b1c258e7-59ae-4b06-a547-f10871db1548"
 
 [compat]
 BenchmarkTools = "1.8.0"
+Cairo = "1.1.1"
 CairoMakie = "0.15.11"
 DataStructures = "0.19.5"
 GeometryBasics = "0.5.10"
